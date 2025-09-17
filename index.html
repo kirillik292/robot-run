@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Робот против браузера</title>
+  <style>
+    body { margin:0; background:#f9f9f9; }
+    canvas { display:block; margin:auto; border:2px solid #000; background:#fff; }
+  </style>
+</head>
+<body>
+  <canvas id="game" width="800" height="400"></canvas>
+  <script>
+    const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+    const GRAVITY=1,GROUND_Y=340;let robot={x:50,y:290,w:50,h:50,velY:0,jumping:false};
+    let obstacles=[],obVel=6,score=0;
+    document.addEventListener("keydown",e=>{if(e.code==="Space"&&!robot.jumping){robot.velY=-15;robot.jumping=true;}});
+    function spawnObs(){if(obstacles.length===0||obstacles[obstacles.length-1].x<600){obstacles.push({x:800,y:340,w:40,h:40});}}
+    function update(){robot.velY+=GRAVITY;robot.y+=robot.velY;if(robot.y>GROUND_Y-robot.h){robot.y=GROUND_Y-robot.h;robot.jumping=false;}
+      for(let i=0;i<obstacles.length;i++){obstacles[i].x-=obVel;}
+      if(obstacles.length&&obstacles[0].x+obstacles[0].w<0){obstacles.shift();score+=10;if(score%100===0)obVel++;}
+      spawnObs();for(let obs of obstacles){if(robot.x<obs.x+obs.w&&robot.x+robot.w>obs.x&&robot.y<obs.y+obs.h&&robot.y+robot.h>obs.y){alert("Игра окончена! Очки: "+score);document.location.reload();}}}
+    function draw(){ctx.clearRect(0,0,800,400);ctx.fillStyle="blue";ctx.fillRect(robot.x,robot.y,robot.w,robot.h);
+      ctx.fillStyle="red";for(let obs of obstacles){ctx.fillRect(obs.x,obs.y,obs.w,obs.h);}
+      ctx.fillStyle="black";ctx.font="20px Arial";ctx.fillText("Score: "+score,10,30);}
+    function loop(){update();draw();requestAnimationFrame(loop);}loop();
+  </script>
+</body>
+</html>
